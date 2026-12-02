@@ -10,9 +10,17 @@
   body{margin:0;background:#f3f6fa;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.65}
   main{max-width:1180px;margin:28px auto;padding:34px;background:#fff;border-radius:12px;box-shadow:0 6px 24px #1f3a5f14}
   h1{text-align:center;color:var(--navy);font-size:27px;margin:0 0 6px}
-  .sub{text-align:center;color:#6b7788;margin:0 0 26px}
-  .diagram-wrap{overflow-x:auto;border:1px solid #e1e8f0;border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);padding:12px}
-  svg{display:block;width:100%;min-width:900px;height:auto}
+  .sub{text-align:center;color:#6b7788;margin:0 0 18px}
+  .diagram-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}
+  .diagram-toolbar button{border:1px solid #c9d6e5;border-radius:6px;background:#fff;color:#1f3a5f;padding:7px 12px;font:inherit;cursor:pointer}
+  .diagram-toolbar button:hover{background:#eef3f9}.diagram-toolbar button:focus-visible{outline:3px solid #86b8e8;outline-offset:2px}
+  #canvas-hint{font-size:13px;color:#66758a;margin-left:6px}
+  .diagram-wrap{overflow:hidden;touch-action:none;user-select:none;border:1px solid #e1e8f0;border-radius:10px;background:linear-gradient(180deg,#fbfdff,#fff);padding:12px;cursor:grab}
+  .diagram-wrap.is-dragging{cursor:grabbing}
+  svg{display:block;width:100%;min-width:900px;height:auto;overflow:visible}
+  .flow-node{cursor:move;touch-action:none}.flow-node:focus{outline:none}.flow-node:focus .box{stroke:#f0a22e;stroke-width:4}
+  .flow-node.is-selected .box{stroke:#f0a22e;stroke-width:4;filter:drop-shadow(0 3px 4px #1f3a5f33)}
+  .flow-node.dragging{cursor:grabbing}
   .legend{display:flex;flex-wrap:wrap;gap:12px 24px;margin:14px 4px 4px;color:#526174;font-size:14px}
   .legend span{display:inline-flex;align-items:center;gap:8px}.swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
   h2{color:var(--navy);font-size:19px;border-left:4px solid var(--blue);padding-left:10px;margin:28px 0 10px}
@@ -20,8 +28,8 @@
   .card{background:#f7f9fc;border:1px solid #e0e8f1;border-radius:8px;padding:14px 16px}
   .card strong{display:block;color:var(--navy);margin-bottom:5px}
   .note{background:#fff8e9;border-left:4px solid #e1a34b;padding:12px 15px;border-radius:0 6px 6px 0;margin-top:18px}
-  @media(max-width:760px){main{margin:0;padding:20px 14px;border-radius:0}h1{font-size:22px}.cards{grid-template-columns:1fr}}
-  @media print{body{background:#fff}main{box-shadow:none;margin:0;max-width:none;padding:15px}.diagram-wrap{overflow:visible}svg{min-width:0}}
+  @media(max-width:760px){main{margin:0;padding:20px 14px;border-radius:0}h1{font-size:22px}.cards{grid-template-columns:1fr}#canvas-hint{width:100%;text-align:center;margin:0}}
+  @media print{body{background:#fff}main{box-shadow:none;margin:0;max-width:none;padding:15px}.diagram-wrap{overflow:visible;cursor:default}.diagram-toolbar{display:none}svg{min-width:0}}
 </style>
 </head>
 <body>
@@ -29,8 +37,14 @@
   <h1>钻杆状态与钻深计数技术路线</h1>
   <p class="sub">依据《煤矿瓦斯钻机技术方案》整理｜“压力 + 行程”联合判定，人工校正，终孔退杆复核</p>
 
-  <div class="diagram-wrap" role="img" aria-label="从作业建档、压力和激光行程采集，经单片机融合与状态判定，到钻杆分段计数、深度轨迹更新、人工校正和终孔退杆确认的技术路线图">
-  <svg viewBox="0 0 1120 690" xmlns="http://www.w3.org/2000/svg" aria-labelledby="title desc">
+  <div class="diagram-toolbar" aria-label="流程图操作">
+    <button type="button" id="reset-layout">恢复布局</button>
+    <button type="button" id="save-layout">保存布局</button>
+    <button type="button" id="clear-layout">清除保存</button>
+    <span id="canvas-hint">拖动任一流程环节可调整位置；位置自动保存在本机浏览器</span>
+  </div>
+  <div class="diagram-wrap" id="diagram-wrap" aria-label="可拖动流程图画布">
+  <svg id="route-diagram" viewBox="0 0 1120 740" xmlns="http://www.w3.org/2000/svg" aria-labelledby="title desc">
     <title id="title">钻杆状态与钻深计数技术路线</title>
     <desc id="desc">作业初始化后，压力变送器和GUJ15激光测距数据进入单片机，按时间戳融合。根据夹爪压力状态与动力头行程方向、速度和折返联合判断进杆或退杆，计算有效行程并分段计杆，更新钻深和轨迹。界面提供每杆标记、每五杆提示和超过二十厘米偏差时的一键校正；终孔连续退杆数用于最终杆数确认并生成工单。</desc>
     <defs>
@@ -41,99 +55,182 @@
       </style>
     </defs>
 
-    <!-- 作业初始化 -->
-    <rect class="box" x="405" y="20" width="310" height="70" fill="#eef3f9" stroke="#9db2ca"/>
-    <text class="label" x="560" y="49">作业初始化 / 建立基准</text>
-    <text class="small" x="560" y="73">人脸打卡 · 设备/工单 · 输入倾角、方位角</text>
+    <!-- 连线固定在画布上；流程节点可拖动 -->
+    <g aria-hidden="true">
+      <path class="arrow" d="M500 90 C500 115 205 112 205 140"/>
+      <path class="arrow" d="M620 90 C620 115 915 112 915 140"/>
+      <path class="arrow" d="M350 195 H385"/><path class="arrow" d="M770 195 H735"/>
+      <path class="arrow" d="M560 245 V285"/>
+      <path class="arrow" d="M455 386 C455 415 280 410 280 440"/><path class="arrow" d="M665 386 C665 415 840 410 840 440"/>
+      <path class="arrow" d="M280 527 C280 552 450 548 450 565"/><path class="arrow" d="M840 527 C840 552 670 548 670 565"/>
+      <path class="feedback" d="M815 598 C790 598 790 602 775 602"/><path class="feedback" d="M350 602 H310"/>
+      <path class="arrow" d="M1015 485 H1080 V430 H1090"/>
+    </g>
 
-    <!-- 两路传感 -->
-    <rect class="box" x="60" y="145" width="290" height="100" fill="#eaf4ff" stroke="#75a5d5"/>
-    <text class="label" x="205" y="178">GUJ15 激光测距</text>
-    <text class="small" x="205" y="204">动力头行程 / 速度 / 折返</text>
-    <text class="tiny" x="205" y="228">模拟量 → 单片机 ADC</text>
-
-    <rect class="box" x="770" y="145" width="290" height="100" fill="#eaf4ff" stroke="#75a5d5"/>
-    <text class="label" x="915" y="178">夹爪液压压力变送器</text>
-    <text class="small" x="915" y="204">监测压力，判定夹爪握紧状态</text>
-    <text class="tiny" x="915" y="228">RS485 → 单片机</text>
-
-    <!-- MCU -->
-    <rect class="box" x="390" y="145" width="340" height="100" fill="#e7f5f0" stroke="#62a68e"/>
-    <text class="label" x="560" y="178">单片机采集与预处理</text>
-    <text class="small" x="560" y="204">统一采样 / 时间戳 / 信号有效性检查</text>
-    <text class="tiny" x="560" y="228">压力 + 行程数据汇聚</text>
-    <path class="arrow" d="M350 195 H385"/><path class="arrow" d="M770 195 H735"/>
-    <path class="arrow" d="M500 90 C500 115 205 112 205 140"/>
-    <path class="arrow" d="M620 90 C620 115 915 112 915 140"/>
-
-    <!-- 联合判断 -->
-    <path class="arrow" d="M560 245 V285"/>
-    <rect class="box" x="350" y="290" width="420" height="96" fill="#f0edff" stroke="#9584ce"/>
-    <text class="label" x="560" y="322">联合判定钻杆作业状态</text>
-    <text class="small" x="560" y="348">夹爪握紧/松开 + 行程方向、速度、折返特征</text>
-    <text class="tiny" x="560" y="372">识别进杆 / 退杆 / 状态待确认，并计算有效行程</text>
-
-    <!-- 分状态两支 -->
-    <path class="arrow" d="M455 386 C455 415 280 410 280 440"/>
-    <path class="arrow" d="M665 386 C665 415 840 410 840 440"/>
-    <rect class="box" x="105" y="445" width="350" height="82" fill="#eef8f3" stroke="#75b69b"/>
-    <text class="label" x="280" y="478">进杆事件</text>
-    <text class="small" x="280" y="505">累计有效进尺 · 更新钻深与钻头轨迹</text>
-    <rect class="box" x="665" y="445" width="350" height="82" fill="#fff4e8" stroke="#d7a05f"/>
-    <text class="label" x="840" y="478">退杆事件</text>
-    <text class="small" x="840" y="505">记录退出行程 · 识别杆段/退杆数量</text>
-
-    <!-- 汇合分段计数 -->
-    <path class="arrow" d="M280 527 C280 552 450 548 450 565"/>
-    <path class="arrow" d="M840 527 C840 552 670 548 670 565"/>
-    <rect class="box" x="350" y="565" width="420" height="74" fill="#eaf4ff" stroke="#75a5d5"/>
-    <text class="label" x="560" y="595">杆段识别与计数基准更新</text>
-    <text class="small" x="560" y="620">按行程数据分段标记每一杆；过程计数持续记录</text>
-
-    <!-- 输出/确认 -->
-    <path class="arrow" d="M560 639 V660"/>
-    <rect class="box" x="45" y="650" width="310" height="1" fill="none" stroke="none"/>
-    <text class="tiny" x="560" y="680">界面显示：每杆小红旗 · 每5杆提示 · 钻深/轨迹/过程杆数</text>
-    <!-- 屏幕输出及校正注释在底部外 -->
-    <rect x="35" y="650" width="0" height="0" fill="none"/>
-
-    <!-- 右侧校正与终孔复核补充框 -->
-    <rect class="box" x="815" y="555" width="270" height="88" fill="#fff8e9" stroke="#e1a34b"/>
-    <text class="label" x="950" y="584">人工核对 / 一键校正</text>
-    <text class="small" x="950" y="608">偏差超过20 cm时按实际杆数</text>
-    <text class="small" x="950" y="630">更新计数与轨迹基准</text>
-    <path class="feedback" d="M815 598 C790 598 790 602 775 602"/>
-
-    <!-- Final confirmation panel -->
-    <rect class="box" x="35" y="550" width="270" height="90" fill="#f1f5fa" stroke="#9db2ca"/>
-    <text class="label" x="170" y="580">终孔连续退杆复核</text>
-    <text class="small" x="170" y="604">作为本次最终钻杆总数的</text>
-    <text class="small" x="170" y="626">优先确认依据并特别显示</text>
-    <path class="feedback" d="M350 602 H310"/>
-
-    <!-- output report -->
-    <rect class="box" x="815" y="445" width="270" height="82" fill="#eef3f9" stroke="#9db2ca"/>
-    <text class="label" x="950" y="478">确认后形成工单记录</text>
-    <text class="small" x="950" y="505">过程计数 + 最终退杆数 + 钻深/轨迹</text>
-    <path class="arrow" d="M1015 485 H1080 V430 H1090"/>
+    <g class="flow-node" data-node="setup" tabindex="0" role="group" aria-label="作业初始化，可拖动" transform="translate(0 0)">
+      <rect class="box" x="405" y="20" width="310" height="70" fill="#eef3f9" stroke="#9db2ca"/>
+      <text class="label" x="560" y="49">作业初始化 / 建立基准</text><text class="small" x="560" y="73">人脸打卡 · 设备/工单 · 输入倾角、方位角</text>
+    </g>
+    <g class="flow-node" data-node="laser" tabindex="0" role="group" aria-label="GUJ15 激光测距，可拖动" transform="translate(0 0)">
+      <rect class="box" x="60" y="145" width="290" height="100" fill="#eaf4ff" stroke="#75a5d5"/>
+      <text class="label" x="205" y="178">GUJ15 激光测距</text><text class="small" x="205" y="204">动力头行程 / 速度 / 折返</text><text class="tiny" x="205" y="228">模拟量 → 单片机 ADC</text>
+    </g>
+    <g class="flow-node" data-node="pressure" tabindex="0" role="group" aria-label="夹爪液压压力变送器，可拖动" transform="translate(0 0)">
+      <rect class="box" x="770" y="145" width="290" height="100" fill="#eaf4ff" stroke="#75a5d5"/>
+      <text class="label" x="915" y="178">夹爪液压压力变送器</text><text class="small" x="915" y="204">监测压力，判定夹爪握紧状态</text><text class="tiny" x="915" y="228">RS485 → 单片机</text>
+    </g>
+    <g class="flow-node" data-node="mcu" tabindex="0" role="group" aria-label="单片机采集与预处理，可拖动" transform="translate(0 0)">
+      <rect class="box" x="390" y="145" width="340" height="100" fill="#e7f5f0" stroke="#62a68e"/>
+      <text class="label" x="560" y="178">单片机采集与预处理</text><text class="small" x="560" y="204">统一采样 / 时间戳 / 信号有效性检查</text><text class="tiny" x="560" y="228">压力 + 行程数据汇聚</text>
+    </g>
+    <g class="flow-node" data-node="decision" tabindex="0" role="group" aria-label="联合判定钻杆作业状态，可拖动" transform="translate(0 0)">
+      <rect class="box" x="350" y="290" width="420" height="96" fill="#f0edff" stroke="#9584ce"/>
+      <text class="label" x="560" y="322">联合判定钻杆作业状态</text><text class="small" x="560" y="348">夹爪握紧/松开 + 行程方向、速度、折返特征</text><text class="tiny" x="560" y="372">识别进杆 / 退杆 / 状态待确认，并计算有效行程</text>
+    </g>
+    <g class="flow-node" data-node="advance" tabindex="0" role="group" aria-label="进杆事件，可拖动" transform="translate(0 0)">
+      <rect class="box" x="105" y="445" width="350" height="82" fill="#eef8f3" stroke="#75b69b"/>
+      <text class="label" x="280" y="478">进杆事件</text><text class="small" x="280" y="505">累计有效进尺 · 更新钻深与钻头轨迹</text>
+    </g>
+    <g class="flow-node" data-node="withdraw" tabindex="0" role="group" aria-label="退杆事件，可拖动" transform="translate(0 0)">
+      <rect class="box" x="665" y="445" width="350" height="82" fill="#fff4e8" stroke="#d7a05f"/>
+      <text class="label" x="840" y="478">退杆事件</text><text class="small" x="840" y="505">记录退出行程 · 识别杆段/退杆数量</text>
+    </g>
+    <g class="flow-node" data-node="count" tabindex="0" role="group" aria-label="杆段识别与计数基准更新，可拖动" transform="translate(0 0)">
+      <rect class="box" x="350" y="565" width="420" height="74" fill="#eaf4ff" stroke="#75a5d5"/>
+      <text class="label" x="560" y="595">杆段识别与计数基准更新</text><text class="small" x="560" y="620">按行程数据分段标记每一杆；过程计数持续记录</text>
+    </g>
+    <g class="flow-node" data-node="final" tabindex="0" role="group" aria-label="终孔连续退杆复核，可拖动" transform="translate(0 0)">
+      <rect class="box" x="35" y="550" width="270" height="90" fill="#f1f5fa" stroke="#9db2ca"/>
+      <text class="label" x="170" y="580">终孔连续退杆复核</text><text class="small" x="170" y="604">作为本次最终钻杆总数的</text><text class="small" x="170" y="626">优先确认依据并特别显示</text>
+    </g>
+    <g class="flow-node" data-node="correction" tabindex="0" role="group" aria-label="人工核对与一键校正，可拖动" transform="translate(0 0)">
+      <rect class="box" x="815" y="555" width="270" height="88" fill="#fff8e9" stroke="#e1a34b"/>
+      <text class="label" x="950" y="584">人工核对 / 一键校正</text><text class="small" x="950" y="608">偏差超过20 cm时按实际杆数</text><text class="small" x="950" y="630">更新计数与轨迹基准</text>
+    </g>
+    <g class="flow-node" data-node="report" tabindex="0" role="group" aria-label="确认后形成工单记录，可拖动" transform="translate(0 0)">
+      <rect class="box" x="815" y="445" width="270" height="82" fill="#eef3f9" stroke="#9db2ca"/>
+      <text class="label" x="950" y="478">确认后形成工单记录</text><text class="small" x="950" y="505">过程计数 + 最终退杆数 + 钻深/轨迹</text>
+    </g>
+    <g class="flow-node" data-node="display" tabindex="0" role="group" aria-label="界面显示，可拖动" transform="translate(0 0)">
+      <rect class="box" x="390" y="660" width="340" height="58" fill="#f7f9fc" stroke="#c9d6e5"/>
+      <text class="tiny" x="560" y="685">界面显示：每杆小红旗 · 每5杆提示</text><text class="tiny" x="560" y="706">钻深 / 轨迹 / 过程杆数</text>
+    </g>
     <text class="tiny" x="1045" y="420">并入报表</text>
   </svg>
   </div>
   <div class="legend">
-    <span><i class="swatch" style="background:#eaf4ff"></i>传感/数据</span>
-    <span><i class="swatch" style="background:#e7f5f0"></i>采集处理</span>
-    <span><i class="swatch" style="background:#f0edff"></i>状态判定</span>
-    <span><i class="swatch" style="background:#fff8e9"></i>人工校正</span>
-    <span>实线箭头：数据/处理流　虚线箭头：校正/复核回写</span>
+    <span><i class="swatch" style="background:#eaf4ff"></i>传感/数据</span><span><i class="swatch" style="background:#e7f5f0"></i>采集处理</span><span><i class="swatch" style="background:#f0edff"></i>状态判定</span><span><i class="swatch" style="background:#fff8e9"></i>人工校正</span><span>实线箭头：数据/处理流　虚线箭头：校正/复核回写</span>
   </div>
 
   <h2>路线要点</h2>
   <div class="cards">
     <div class="card"><strong>1｜感知与汇聚</strong>GUJ15提供动力头行程、速度和折返信息；压力变送器提供夹爪握紧状态。两路数据进入单片机并统一时间戳。</div>
-    <div class="card"><strong>2｜状态与深度计算</strong>单独依赖任一传感器不作最终判断；将夹爪压力状态与动力头运动特征联合，判断进杆/退杆并累计有效行程，更新钻深与轨迹。</div>
+    <div class="card"><strong>2｜状态与深度计算</strong>将夹爪压力状态与动力头运动特征联合，判断进杆/退杆��累计有效行程，更新钻深与轨迹；具体阈值需现场标定。</div>
     <div class="card"><strong>3｜计数校正与收口</strong>行程分段形成逐杆标记，每5杆提示人工核对；偏差超过20 cm可一键校正。终孔连续退杆数量作为最终杆数的优先确认依据，随后归档工单。</div>
   </div>
   <div class="note"><strong>实施提示：</strong>图中“状态阈值、杆段边界、终孔退杆识别规则”需结合钻机实际行程、夹爪压力及现场工况标定；本图表达方案路线，不替代设备选型、防爆审查或现场联调验证。</div>
 </main>
+<script>
+(() => {
+  'use strict';
+  const svg = document.getElementById('route-diagram');
+  const canvas = document.getElementById('diagram-wrap');
+  const nodes = [...svg.querySelectorAll('.flow-node')];
+  const storageKey = 'drill-route-diagram-layout-v1';
+  const initial = new Map(nodes.map(node => [node.dataset.node, node.getAttribute('transform') || 'translate(0 0)']));
+  let active = null;
+  let selected = null;
+  let savedLayout = loadLayout();
+
+  function loadLayout() {
+    try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); }
+    catch (_) { return {}; }
+  }
+  function applyLayout(layout) {
+    nodes.forEach(node => {
+      const value = layout[node.dataset.node];
+      node.setAttribute('transform', value || initial.get(node.dataset.node));
+    });
+  }
+  function pointInSvg(event) {
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    return point.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function translation(node) {
+    const match = (node.getAttribute('transform') || '').match(/translate\\(\\s*(-?[\\d.]+)[,\\s]+(-?[\\d.]+)\\s*\\)/);
+    return match ? {x:Number(match[1]), y:Number(match[2])} : {x:0, y:0};
+  }
+  function select(node) {
+    if (selected) selected.classList.remove('is-selected');
+    selected = node;
+    if (selected) selected.classList.add('is-selected');
+  }
+  function startDrag(event, node) {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    const cursor = pointInSvg(event);
+    const offset = translation(node);
+    active = {node, pointerId:event.pointerId, startX:cursor.x-offset.x, startY:cursor.y-offset.y};
+    select(node);
+    node.classList.add('dragging');
+    canvas.classList.add('is-dragging');
+    try { node.setPointerCapture(event.pointerId); } catch (_) {}
+  }
+  nodes.forEach(node => {
+    node.addEventListener('pointerdown', event => startDrag(event, node));
+    node.addEventListener('pointermove', event => {
+      if (!active || active.node !== node || active.pointerId !== event.pointerId) return;
+      const cursor = pointInSvg(event);
+      node.setAttribute('transform', `translate(${cursor.x-active.startX} ${cursor.y-active.startY})`);
+    });
+    const finish = event => {
+      if (!active || active.node !== node || (event.pointerId !== undefined && active.pointerId !== event.pointerId)) return;
+      node.classList.remove('dragging');
+      canvas.classList.remove('is-dragging');
+      active = null;
+    };
+    node.addEventListener('pointerup', finish);
+    node.addEventListener('pointercancel', finish);
+    node.addEventListener('lostpointercapture', finish);
+    node.addEventListener('focus', () => select(node));
+    node.addEventListener('keydown', event => {
+      if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const offset = translation(node);
+      const step = event.shiftKey ? 10 : 2;
+      if (event.key === 'ArrowLeft') offset.x -= step;
+      if (event.key === 'ArrowRight') offset.x += step;
+      if (event.key === 'ArrowUp') offset.y -= step;
+      if (event.key === 'ArrowDown') offset.y += step;
+      node.setAttribute('transform', `translate(${offset.x} ${offset.y})`);
+      select(node);
+    });
+  });
+
+  document.getElementById('save-layout').addEventListener('click', () => {
+    const layout = Object.fromEntries(nodes.map(node => [node.dataset.node, node.getAttribute('transform') || 'translate(0 0)']));
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(layout));
+      savedLayout = layout;
+      document.getElementById('canvas-hint').textContent = '布局已保存到本机浏览器。';
+    } catch (_) {
+      document.getElementById('canvas-hint').textContent = '浏览器不允许本地存储；当前调整仍可使用，但关闭页面后不会保留。';
+    }
+  });
+  document.getElementById('reset-layout').addEventListener('click', () => {
+    applyLayout(savedLayout);
+    document.getElementById('canvas-hint').textContent = '已恢复为上次保存的布局。';
+  });
+  document.getElementById('clear-layout').addEventListener('click', () => {
+    try { localStorage.removeItem(storageKey); } catch (_) {}
+    savedLayout = {};
+    applyLayout({});
+    document.getElementById('canvas-hint').textContent = '已清除保存，并恢复初始布局。';
+  });
+  applyLayout(savedLayout);
+})();
+</script>
 </body>
 </html>
