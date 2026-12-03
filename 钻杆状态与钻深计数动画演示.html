@@ -41,13 +41,17 @@
         <title id="svgTitle">钻杆进退动作动画</title><desc id="svgDesc">动画展示动力头夹持钻杆，进杆时钻深增加，退杆时识别杆段并更新计数。该演示数据为模拟值。</desc>
         <defs><linearGradient id="depthGradient" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#143a51"/><stop offset="1" stop-color="#0a1725"/></linearGradient></defs>
         <rect x="340" y="72" width="230" height="220" rx="8" fill="url(#depthGradient)" stroke="#263e57"/>
-        <text x="357" y="96" class="label-svg">钻孔 / 深度示意</text>
-        <line x1="365" y1="119" x2="365" y2="265" stroke="#50657e" stroke-width="2"/>
-        <g class="label-svg" text-anchor="end"><text x="355" y="124">0 m</text><text x="355" y="194">10 m</text><text x="355" y="264">20 m</text></g>
-        <line x1="365" y1="120" x2="545" y2="120" stroke="#334b66"/><line x1="365" y1="190" x2="545" y2="190" stroke="#334b66"/><line x1="365" y1="260" x2="545" y2="260" stroke="#334b66"/>
-        <rect id="depthColumn" x="393" y="120" width="40" height="0" rx="4" fill="#168ca2" opacity=".8"/>
-        <line id="depthMarker" class="depth-line" x1="383" x2="535" y1="120" y2="120"/>
-        <rect class="depth-tag" x="452" y="105" width="85" height="24" rx="5"/><text id="depthTag" class="depth-text" x="494" y="121" text-anchor="middle">0.00 m</text>
+        <text x="357" y="96" class="label-svg">钻杆长度 / 钻深示意</text>
+        <line x1="390" y1="120" x2="390" y2="250" stroke="#50657e" stroke-width="2"/>
+        <line x1="390" y1="250" x2="550" y2="250" stroke="#50657e" stroke-width="2"/>
+        <g class="label-svg" text-anchor="end"><text x="383" y="124">0 m</text><text x="383" y="189">10 m</text><text x="383" y="254">20 m</text></g>
+        <g stroke="#334b66"><line x1="390" y1="120" x2="550" y2="120"/><line x1="390" y1="185" x2="550" y2="185"/><line x1="390" y1="250" x2="550" y2="250"/></g>
+        <g class="label-svg" text-anchor="middle"><text x="390" y="267">0</text><text x="430" y="267">0.75</text><text x="470" y="267">1.5</text><text x="510" y="267">2.25</text><text x="550" y="267">3</text></g>
+        <text x="470" y="286" class="label-svg" text-anchor="middle">钻杆长度 (m)</text>
+        <text x="352" y="185" class="label-svg" text-anchor="middle" transform="rotate(-90 352 185)">钻深 (m)</text>
+        <rect id="depthColumn" x="390" y="116" width="80" height="8" rx="4" fill="#168ca2" opacity=".9"/>
+        <line id="depthMarker" class="depth-line" x1="390" x2="550" y1="120" y2="120"/>
+        <rect id="depthTagBg" class="depth-tag" x="459" y="105" width="85" height="24" rx="5"/><text id="depthTag" class="depth-text" x="501" y="121" text-anchor="middle">0.00 m</text>
         <g id="rigMachine">
           <rect class="machine" x="50" y="53" width="250" height="35" rx="6"/><rect class="machine-dark" x="82" y="88" width="28" height="178" rx="7"/><rect class="machine-dark" x="241" y="88" width="28" height="178" rx="7"/>
           <line class="rail" x1="125" y1="104" x2="225" y2="104"/><line class="rail-inner" x1="125" y1="104" x2="225" y2="104"/>
@@ -112,12 +116,17 @@
     document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(fraction));
     $('checkHint').textContent = checkNotified === rods && rods > 0 ? `已提示核对第 ${rods} 杆` : (rods ? `已完成 ${fraction} / 5 杆` : '等待杆段识别');
     $('nextHint').textContent = `下次核对：${rods + (5 - fraction || 5)} 杆`;
-    const scale = 7; // illustrative display scale, capped to diagram height
-    const height = Math.min(shownDepth * scale,140), y = 260-height;
-    $('depthColumn').setAttribute('y',String(y)); $('depthColumn').setAttribute('height',String(height));
-    $('depthMarker').setAttribute('y1',String(Math.max(120,y))); $('depthMarker').setAttribute('y2',String(Math.max(120,y)));
+    const plot = {left:390, right:550, top:120, bottom:250, maxLength:3, maxDepth:20};
+    const depthY = plot.top + Math.min(shownDepth,plot.maxDepth) / plot.maxDepth * (plot.bottom-plot.top);
+    const rodX = plot.left + Math.min(rodLength,plot.maxLength) / plot.maxLength * (plot.right-plot.left);
+    $('depthColumn').setAttribute('x',String(plot.left));
+    $('depthColumn').setAttribute('y',String(depthY-4));
+    $('depthColumn').setAttribute('width',String(rodX-plot.left));
+    $('depthMarker').setAttribute('y1',String(depthY)); $('depthMarker').setAttribute('y2',String(depthY));
+    const tagY = Math.max(105,Math.min(235,depthY-15));
+    $('depthTagBg').setAttribute('y',String(tagY));
     $('depthTag').textContent = `${shownDepth.toFixed(2)} m`;
-    $('depthTag').setAttribute('y',String(Math.max(105,y-14)));
+    $('depthTag').setAttribute('y',String(tagY+16));
   }
   function tick(now) {
     const dt = Math.min((now-last)/1000, .1); last = now;
