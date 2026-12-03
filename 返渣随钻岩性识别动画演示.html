@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#101a2d">
 <title>返渣随钻岩性识别｜动画演示</title>
 <style>
-  :root{color-scheme:dark;--bg:#0b1220;--panel:#121e32;--line:#293a53;--text:#e8effa;--muted:#91a2bc;--cyan:#47d7e8;--green:#42d392;--amber:#f5b84b;--red:#ff6677}
+  :root{color-scheme:dark;--bg:#0b1220;--panel:#121e32;--line:#293a53;--text:#e8effa;--muted:#91a2bc;--cyan:#47d7e8;--green:#42d392;--amber:#f5b84b}
   *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3454 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
   main{max-width:1120px;margin:auto;padding:28px 22px 40px}header{text-align:center;margin-bottom:20px}h1{font-size:clamp(23px,4vw,34px);line-height:1.2;margin:0 0 8px}header p{margin:0;color:var(--muted)}
-  .toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar button{border:1px solid #3b5272;border-radius:8px;padding:9px 16px;background:#1a2a43;color:var(--text);font:inherit;cursor:pointer}.toolbar button:hover{background:#263c5c}.toolbar button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}.toolbar .primary{background:#087f91;border-color:#1bb5c5}
-  .panel{background:linear-gradient(145deg,#15233a,#101a2c);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003}.scene{padding:18px}.scene-title{font-size:14px;color:var(--muted);letter-spacing:.08em;margin:0 0 8px}.scene svg{display:block;width:100%;height:auto}.stagebar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.stage{padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px;text-align:center;transition:.2s}.stage b{display:block;font-size:12px;color:#71849e}.stage.active{border-color:var(--cyan);color:var(--text);background:#47d7e812}.stage.active b{color:var(--cyan)}
-  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.info{padding:16px 18px}.info h2{font-size:15px;margin:0 0 5px;color:var(--cyan)}.info p{margin:0;color:var(--muted);font-size:14px}.data-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chip{border:1px solid #344963;border-radius:20px;padding:4px 10px;color:#c4d2e5;font-size:12px}.result{font-size:20px;color:var(--green);font-weight:700}.confidence{height:8px;border-radius:8px;background:#283a53;margin-top:8px;overflow:hidden}.confidence span{display:block;width:92%;height:100%;background:linear-gradient(90deg,#168ca2,var(--green));transition:width .5s}.notice{border-left:3px solid var(--amber);padding:10px 13px;color:var(--muted);font-size:13px;margin-top:14px;background:#f5b84b0d;border-radius:0 7px 7px 0}
-  /* Diagram */
-  .structure{fill:#1b2b42;stroke:#8297b2;stroke-width:2}.wall{fill:#243750;stroke:#7187a4;stroke-width:2}.belt{stroke:#70849d;stroke-width:12;stroke-linecap:round}.belt-top{stroke:#c0ccda;stroke-width:3;stroke-dasharray:12 9}.track{stroke:#4a607b;stroke-width:4}.slag{stroke:#17263a;stroke-width:1}.label{fill:#d5e0ee;font:14px system-ui,sans-serif}.small{fill:#91a2bc;font:12px system-ui,sans-serif}.cyan{fill:var(--cyan)}.wire{fill:none;stroke:#47d7e8;stroke-width:2;stroke-dasharray:6 5}.camera{fill:#243750;stroke:#b2c2d7;stroke-width:2}.lens{fill:#47d7e8;stroke:#b9f5f5;stroke-width:2}.light{fill:#f5b84b}.flash{fill:#fff6bd;opacity:0}.air{stroke:#81e7f2;stroke-width:2;stroke-dasharray:4 5;opacity:.5}.rock{fill:#bb8f69;stroke:#f2c99e;stroke-width:1}.rock.dark{fill:#65768d;stroke:#aab8ca}.rock.light{fill:#cfb475;stroke:#f3dc9c}.sample{opacity:.9}.belt-particles{opacity:0}.slag-flow .belt-particles{opacity:1}.belt-particles circle{animation:moveSlag 3.8s linear infinite}.belt-particles circle:nth-child(2){animation-delay:-1.25s}.belt-particles circle:nth-child(3){animation-delay:-2.5s}.slag-flow .belt-top{animation:dash .55s linear infinite}.paused .belt-particles,.paused .belt-top{animation-play-state:paused!important}.capture-beam{opacity:0}.capturing .capture-beam{opacity:.8;animation:beam 1s ease-in-out infinite alternate}.capturing .flash{animation:flash .8s ease-out 1}.air-active .air{animation:air 1.2s ease-in-out infinite alternate}.drop-sample{opacity:0}.dropping .drop-sample{opacity:1;animation:drop 1.5s ease-in forwards}.stage-transport .belt-particles{opacity:1}.stage-capture .flash{opacity:.8}.result-card{opacity:.5;transition:opacity .4s}.stage-result .result-card{opacity:1}.stage-result .result-card rect{stroke:var(--green)}
-  @keyframes moveSlag{0%{transform:translateX(0)}100%{transform:translateX(300px)}}@keyframes dash{to{stroke-dashoffset:-21}}@keyframes beam{from{opacity:.25}to{opacity:.8}}@keyframes flash{0%{opacity:0}20%{opacity:.9}100%{opacity:0}}@keyframes air{from{opacity:.25;stroke-dashoffset:0}to{opacity:.95;stroke-dashoffset:12}}@keyframes drop{0%{transform:translateY(0)}100%{transform:translateY(70px);opacity:0}}
+  .toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar button{border:1px solid #3b5272;border-radius:8px;padding:9px 16px;background:#1a2a43;color:var(--text);font:inherit;cursor:pointer}.toolbar button:hover{background:#263c5c}.toolbar .primary{background:#087f91;border-color:#1bb5c5}
+  .panel{background:linear-gradient(145deg,#15233a,#101a2c);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003}.scene{padding:18px}.scene-title{font-size:14px;color:var(--muted);letter-spacing:.08em;margin:0 0 8px}.scene svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}.stagebar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.stage{padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px;text-align:center}.stage b{display:block;font-size:12px;color:#71849e}.stage.active{border-color:var(--cyan);color:var(--text);background:#47d7e812}.stage.active b{color:var(--cyan)}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.info{padding:16px 18px}.info h2{font-size:15px;margin:0 0 5px;color:var(--cyan)}.info p{margin:0;color:var(--muted);font-size:14px}.result{font-size:20px;color:var(--green);font-weight:700}.notice{border-left:3px solid var(--amber);padding:10px 13px;color:var(--muted);font-size:13px;margin-top:14px;background:#f5b84b0d;border-radius:0 7px 7px 0}
+  .structure{fill:#1b2b42;stroke:#8297b2;stroke-width:2}.wall{fill:#243750;stroke:#7187a4;stroke-width:2}.belt{stroke:#70849d;stroke-width:12;stroke-linecap:round}.belt-top{stroke:#c0ccda;stroke-width:3;stroke-dasharray:12 9}.track{stroke:#4a607b;stroke-width:4}.label{fill:#d5e0ee;font:14px system-ui,sans-serif}.small{fill:#91a2bc;font:12px system-ui,sans-serif}.cyan{fill:var(--cyan)}.wire{fill:none;stroke:var(--cyan);stroke-width:2;stroke-dasharray:6 5}.rock{fill:#bb8f69;stroke:#f2c99e;stroke-width:1}.rock.dark{fill:#65768d;stroke:#aab8ca}.rock.light{fill:#cfb475;stroke:#f3dc9c}.camera{fill:#243750;stroke:#b2c2d7;stroke-width:2}.lens{fill:#47d7e8;stroke:#b9f5f5;stroke-width:2}.air{stroke:#81e7f2;stroke-width:2;stroke-dasharray:4 5;opacity:.5}.draggable{cursor:grab}.draggable:hover{filter:drop-shadow(0 0 5px #47d7e866)}.draggable.dragging{cursor:grabbing;filter:drop-shadow(0 0 8px #47d7e8)}.drag-hint{fill:#91a2bc;font:11px system-ui,sans-serif;pointer-events:none}
+  .belt-particles{opacity:0}.slag-flow .belt-particles{opacity:1}.belt-particles circle{animation:moveSlag 3.8s linear infinite}.belt-particles circle:nth-child(2){animation-delay:-1.25s}.belt-particles circle:nth-child(3){animation-delay:-2.5s}.slag-flow .belt-top{animation:dash .55s linear infinite}.paused .belt-particles circle,.paused .belt-top{animation-play-state:paused!important}.capture-beam{opacity:0}.capturing .capture-beam{opacity:.8;animation:beam 1s ease-in-out infinite alternate}.flash{opacity:0}.capturing .flash{animation:flash .8s ease-out 1}.air-active .air{animation:air 1.2s ease-in-out infinite alternate}.drop-sample{opacity:0}.dropping .drop-sample{opacity:1;animation:drop 1.5s ease-in forwards}.result-card{opacity:.65}.stage-result .result-card{opacity:1}.stage-result .result-card rect{stroke:var(--green)}
+  @keyframes moveSlag{0%{transform:translateX(0)}100%{transform:translateX(260px)}}@keyframes dash{to{stroke-dashoffset:-21}}@keyframes beam{from{opacity:.25}to{opacity:.8}}@keyframes flash{0%,100%{opacity:0}20%{opacity:.9}}@keyframes air{from{opacity:.25;stroke-dashoffset:0}to{opacity:.95;stroke-dashoffset:12}}@keyframes drop{0%{transform:translateY(0)}100%{transform:translateY(70px);opacity:0}}
   @media(max-width:720px){main{padding:20px 14px}.stagebar{grid-template-columns:repeat(2,1fr)}.info-grid{grid-template-columns:1fr}.scene{padding:12px}.label{font-size:16px}.small{font-size:13px}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -22,52 +22,56 @@
 <body>
 <main>
   <header><h1>返渣随钻岩性识别</h1><p>返渣承接与输送 → 停带拍照 → CoalRock识别 → 深度滞后校正 → 记录回写</p></header>
-  <div class="toolbar" aria-label="动画控制"><button class="primary" id="play" type="button">暂停动画</button><button id="restart" type="button">重新演示</button></div>
+  <div class="toolbar" aria-label="动画控制"><button class="primary" id="play" type="button">暂停动画</button><button id="restart" type="button">重新演示</button><button id="resetLayout" type="button">恢复模块位置</button></div>
   <section class="panel scene" aria-label="返渣拍照与识别流程动画">
-    <h2 class="scene-title">物料路径与图像数据链路（流程示意，非设备结构图）</h2>
+    <h2 class="scene-title">物料路径与图像数据链路（流程示意，非设备结构图；拖动模块可调整位置）</h2>
     <svg id="diagram" viewBox="0 0 1000 500" role="img" aria-labelledby="svgTitle svgDesc">
       <title id="svgTitle">返渣从承接、输送到拍照识别的动画流程</title>
-      <desc id="svgDesc">返渣进入返渣箱上部后由皮带送入拍照箱。停带后气幕持续吹扫，工业相机拍照，图像送入电脑中的CoalRock识别程序；识别结果结合返渣上升滞后校正深度后写入随钻记录，样品随后落入返渣箱下部。</desc>
-      <!-- Return-slag receiving hopper and feed pipe -->
-      <path class="structure" d="M38 115h145v125l-22 28H60l-22-28z"/>
-      <text class="label" x="110" y="145" text-anchor="middle">返渣箱上部</text><text class="small" x="110" y="165" text-anchor="middle">承接最新返渣</text>
-      <path class="wall" d="M95 50h32v66H95z"/><text class="small" x="111" y="41" text-anchor="middle">返渣管口</text>
-      <g class="sample" id="feedSample"><circle class="rock" cx="82" cy="90" r="7"/><circle class="rock dark" cx="108" cy="78" r="6"/><circle class="rock light" cx="132" cy="94" r="8"/><circle class="rock dark" cx="104" cy="105" r="5"/></g>
-      <!-- Belt and flange passage -->
-      <line class="track" x1="160" y1="250" x2="510" y2="250"/><line class="belt" x1="160" y1="237" x2="510" y2="237"/><line class="belt-top" x1="165" y1="237" x2="505" y2="237"/>
-      <g class="belt-particles"><circle class="rock" cx="180" cy="228" r="7"/><circle class="rock dark" cx="180" cy="230" r="6"/><circle class="rock light" cx="180" cy="227" r="8"/></g>
-      <text class="label" x="310" y="286" text-anchor="middle">皮带输送</text>
-      <rect x="475" y="190" width="40" height="106" rx="4" fill="#17283d" stroke="#d7a05f" stroke-width="3"/><text class="small" x="495" y="316" text-anchor="middle">法兰通道</text>
-      <!-- Photo chamber -->
-      <path class="structure" d="M530 120h275v186H530z"/><text class="label" x="666" y="145" text-anchor="middle">拍照箱 / 拍照室</text>
-      <line class="track" x1="530" y1="250" x2="805" y2="250"/><line class="belt" x1="530" y1="237" x2="805" y2="237"/><line class="belt-top" x1="535" y1="237" x2="800" y2="237"/>
-      <g class="air-active"><path class="air" d="M600 175v44M625 175v44M650 175v44M675 175v44M700 175v44M725 175v44"/><text class="small" x="664" y="195" text-anchor="middle">环形气幕吹扫 / 保持视窗清洁</text></g>
-      <g class="camera"><path d="M642 82h68l16 22v25h-98v-25z"/><circle class="lens" cx="676" cy="115" r="13"/><path class="light" d="M625 86h12v8h-12zM715 86h12v8h-12z"/></g>
-      <path class="capture-beam" d="M651 132L610 220h132l-41-88z" fill="#47d7e8" opacity=".15"/><circle class="flash" cx="676" cy="114" r="35" fill="#fff7bd"/><text class="small" x="676" y="70" text-anchor="middle">工业相机 + 补光</text>
-      <g class="drop-sample"><circle class="rock" cx="780" cy="225" r="7"/><circle class="rock dark" cx="795" cy="222" r="6"/><circle class="rock light" cx="810" cy="225" r="8"/></g>
-      <text class="small" x="668" y="279" text-anchor="middle">停带稳定后进入拍照窗口</text>
-      <!-- Falling back to lower return-slag box -->
-      <path class="wall" d="M810 307h155v95h-155z"/><path d="M810 307l25 24h105l25-24" fill="none" stroke="#8297b2" stroke-width="2"/><text class="label" x="887" y="365" text-anchor="middle">返渣箱中下部</text><text class="small" x="887" y="385" text-anchor="middle">拍照后回落 / 回料</text>
-      <!-- Image data path -->
-      <path class="wire" d="M740 110C810 80 825 75 860 75h62"/><rect class="wall" x="874" y="42" width="100" height="62" rx="8"/><text class="label" x="924" y="68" text-anchor="middle">防爆壳内</text><text class="small" x="924" y="88" text-anchor="middle">电脑 / CoalRock</text>
-      <text class="small cyan" x="832" y="55" text-anchor="middle">网线 / 光纤</text>
-      <!-- Result card -->
-      <g class="result-card"><rect x="35" y="333" width="460" height="105" rx="10" fill="#112238" stroke="#3b5272" stroke-width="2"/><text class="label" x="55" y="359">识别与记录</text><text id="rockResult" class="cyan" x="55" y="387" style="font:700 19px system-ui,sans-serif">等待图像采集</text><text id="confidenceText" class="small" x="55" y="413">置信度：--　｜　低置信度 → 人工复核</text><text class="small" x="280" y="359">关联时间戳 · 杆号 · 钻深 · 状态 · 轨迹</text><text class="small" x="280" y="385">返渣上升存在时间滞后</text><text class="small" x="280" y="408">按流量 / 上升时间估算后回写对应深度</text></g>
+      <desc id="svgDesc">返渣进入返渣箱后由皮带送入拍照室，拍照识别并关联钻深。返渣箱、皮带、拍照室、下部返渣箱及电脑模块均可拖动。</desc>
+      <text class="drag-hint" x="500" y="18" text-anchor="middle">提示：按住并拖动各模块；可用鼠标或触屏操作</text>
+      <g class="draggable" data-module="receiver" tabindex="0" role="group" aria-label="可拖动的返渣箱上部">
+        <path class="structure" d="M38 115h145v125l-22 28H60l-22-28z"/><text class="label" x="110" y="145" text-anchor="middle">返渣箱上部</text><text class="small" x="110" y="165" text-anchor="middle">承接最新返渣</text>
+        <path class="wall" d="M95 50h32v66H95z"/><text class="small" x="111" y="41" text-anchor="middle">返渣管口</text>
+        <g><circle class="rock" cx="82" cy="90" r="7"/><circle class="rock dark" cx="108" cy="78" r="6"/><circle class="rock light" cx="132" cy="94" r="8"/><circle class="rock dark" cx="104" cy="105" r="5"/></g>
+      </g>
+      <g class="draggable" data-module="conveyor" tabindex="0" role="group" aria-label="可拖动的皮带输送模块">
+        <line class="track" x1="160" y1="250" x2="510" y2="250"/><line class="belt" x1="160" y1="237" x2="510" y2="237"/><line class="belt-top" x1="165" y1="237" x2="505" y2="237"/>
+        <g class="belt-particles"><circle class="rock" cx="180" cy="228" r="7"/><circle class="rock dark" cx="180" cy="230" r="6"/><circle class="rock light" cx="180" cy="227" r="8"/></g>
+        <text class="label" x="310" y="286" text-anchor="middle">皮带输送</text>
+        <rect x="475" y="190" width="40" height="106" rx="4" fill="#17283d" stroke="#d7a05f" stroke-width="3"/><text class="small" x="495" y="316" text-anchor="middle">法兰通道</text>
+      </g>
+      <g class="draggable" data-module="chamber" tabindex="0" role="group" aria-label="可拖动的拍照室模块">
+        <path class="structure" d="M530 120h275v186H530z"/><text class="label" x="666" y="145" text-anchor="middle">拍照箱 / 拍��室</text>
+        <line class="track" x1="530" y1="250" x2="805" y2="250"/><line class="belt" x1="530" y1="237" x2="805" y2="237"/><line class="belt-top" x1="535" y1="237" x2="800" y2="237"/>
+        <g class="air-active"><path class="air" d="M600 175v44M625 175v44M650 175v44M675 175v44M700 175v44M725 175v44"/><text class="small" x="664" y="195" text-anchor="middle">环形气幕吹扫 / 保持视窗清洁</text></g>
+        <g class="camera"><path d="M642 82h68l16 22v25h-98v-25z"/><circle class="lens" cx="676" cy="115" r="13"/><path fill="#f5b84b" d="M625 86h12v8h-12zM715 86h12v8h-12z"/></g>
+        <path class="capture-beam" d="M651 132L610 220h132l-41-88z" fill="#47d7e8" opacity=".15"/><circle class="flash" cx="676" cy="114" r="35" fill="#fff7bd"/><text class="small" x="676" y="70" text-anchor="middle">工业相机 + 补光</text>
+        <g class="drop-sample"><circle class="rock" cx="780" cy="225" r="7"/><circle class="rock dark" cx="795" cy="222" r="6"/><circle class="rock light" cx="810" cy="225" r="8"/></g>
+        <text class="small" x="668" y="279" text-anchor="middle">停带稳定后进入拍照窗口</text>
+      </g>
+      <g class="draggable" data-module="lower-box" tabindex="0" role="group" aria-label="可拖动的下部返渣箱">
+        <path class="wall" d="M810 307h155v95h-155z"/><path d="M810 307l25 24h105l25-24" fill="none" stroke="#8297b2" stroke-width="2"/><text class="label" x="887" y="365" text-anchor="middle">返渣箱中下部</text><text class="small" x="887" y="385" text-anchor="middle">样品回落 / 收集</text>
+      </g>
+      <g class="draggable" data-module="computer" tabindex="0" role="group" aria-label="可拖动的识别电脑模块">
+        <path class="wire" d="M740 110C810 80 825 75 860 75h62"/><rect class="wall" x="874" y="42" width="100" height="62" rx="8"/><text class="label" x="924" y="68" text-anchor="middle">防爆壳内</text><text class="small" x="924" y="88" text-anchor="middle">电脑 / CoalRock</text><text class="small cyan" x="832" y="55" text-anchor="middle">网线 / 光纤</text>
+      </g>
+      <g class="draggable result-card" data-module="results" tabindex="0" role="group" aria-label="可拖动的识别结果模块">
+        <rect x="35" y="333" width="460" height="105" rx="10" fill="#112238" stroke="#3b5272" stroke-width="2"/><text class="label" x="55" y="359">识别与记录</text><text id="rockResult" class="cyan" x="55" y="387" style="font:700 19px system-ui,sans-serif">等待图像采集</text><text id="confidenceText" class="small" x="55" y="413">置信度：--　｜　低置信度 → 人工复核</text><text class="small" x="280" y="359">岩性标签 + 深度校正</text><text class="small" x="280" y="385">返渣样品与随钻记录关联</text><text class="small" x="280" y="408">低置信度结果转人工复核</text>
+      </g>
       <text id="phaseText" class="label" x="500" y="475" text-anchor="middle">准备承接返渣</text>
     </svg>
-    <div class="stagebar" aria-label="流程阶段"><div class="stage active" data-stage="0"><b>01</b>承接最新返渣</div><div class="stage" data-stage="1"><b>02</b>皮带输送</div><div class="stage" data-stage="2"><b>03</b>停带吹扫拍照</div><div class="stage" data-stage="3"><b>04</b>识别与滞后校正</div><div class="stage" data-stage="4"><b>05</b>回料并归档</div></div>
+    <div class="stagebar" aria-label="流程阶段"><div class="stage active" data-stage="0"><b>01</b>承接最新返渣</div><div class="stage" data-stage="1"><b>02</b>皮带输送</div><div class="stage" data-stage="2"><b>03</b>停带拍照</div><div class="stage" data-stage="3"><b>04</b>识别与校正</div><div class="stage" data-stage="4"><b>05</b>回落并记录</div></div>
   </section>
-  <section class="info-grid">
-    <article class="panel info"><h2>图像链路</h2><p>工业相机采集返渣图像，图像经网线或光纤送入防爆壳内电脑，由 CoalRock 程序输出岩性结果。低置信度时提示人工复核。</p><div class="data-row"><span class="chip">时间戳</span><span class="chip">钻杆计数</span><span class="chip">钻深 / 轨迹</span><span class="chip">进退杆状态</span></div></article>
-    <article class="panel info"><h2>识别结果（演示数据）</h2><div class="result" id="resultLabel">等待拍照</div><p>样本识别置信度仅为动画模拟值；实际模型与阈值需现场样本标定验证。</p><div class="confidence" role="img" aria-label="模拟识别置信度"><span id="confidenceBar"></span></div></article>
-  </section>
-  <p class="notice"><strong>重要：</strong>动画用于解释工艺与信息流，不代表设备结构、防爆设计或实时模型效果。拍照时序、皮带停稳条件、气幕参数、返渣滞后模型及置信度阈值均需结合现场工况验证；网线进入防爆壳应采用经确认的隔离网口或光纤方案。返渣滞后校正应将样品对应到此前产生返渣的钻深位置，不能直接把拍照时刻的钻深当作样品深度。</p>
+  <section class="info-grid"><article class="panel info"><h2>图像链路</h2><p>工业相机采集返渣图像，图像经网线或光纤送入防爆壳内电脑，由 CoalRock 程序输出岩性结果。低置信度结果可转人工复核。</p></article><article class="panel info"><h2>识别结果（演示数据）</h2><div class="result" id="resultLabel">等待拍照</div><p>样本识别置信度仅为动画模拟值；实际模型与阈值需根据现场数据验证。</p></article></section>
+  <p class="notice"><strong>重要：</strong>动画用于解释工艺与信息流，不代表设备结构、防爆设计或实时模型效果。模块可拖动以便演示布局；点击“恢复模块位置”可还原初始布局。拍照时序、皮带停稳条件、气幕参数、返渣滞后模型及防爆设计应由现场工程方案确认。</p>
 </main>
 <script>
 (() => {
   'use strict';
   const diagram = document.getElementById('diagram');
   const play = document.getElementById('play');
+  const modules = [...diagram.querySelectorAll('.draggable')];
+  const initialPositions = new Map(modules.map(el => [el, {x: 0, y: 0}]));
   const phases = [
     {name:'承接最新返渣', cls:'stage-receive', result:'等待图像采集'},
     {name:'皮带启动，将返渣经法兰通道送入拍照箱', cls:'stage-transport', result:'返渣样品输送中'},
@@ -77,7 +81,49 @@
   ];
   const stageElements = [...document.querySelectorAll('.stage')];
   const allClasses = phases.map(p=>p.cls).concat(['air-active','slag-flow','capturing','dropping']);
-  let phase=0, timer=null, paused=false;
+  let phase=0, timer=null, paused=false, drag=null;
+  function pointInSvg(event) {
+    const point = diagram.createSVGPoint();
+    point.x = event.clientX; point.y = event.clientY;
+    return point.matrixTransform(diagram.getScreenCTM().inverse());
+  }
+  function setPosition(el, x, y) {
+    el.dataset.x = x; el.dataset.y = y;
+    el.setAttribute('transform', `translate(${x} ${y})`);
+  }
+  modules.forEach(el => {
+    el.addEventListener('pointerdown', event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const p = pointInSvg(event);
+      const x = Number(el.dataset.x || 0), y = Number(el.dataset.y || 0);
+      drag = {el, pointerId:event.pointerId, startX:p.x, startY:p.y, x, y};
+      el.classList.add('dragging');
+      el.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    el.addEventListener('pointermove', event => {
+      if (!drag || drag.el !== el || drag.pointerId !== event.pointerId) return;
+      const p = pointInSvg(event);
+      const box = el.getBBox();
+      const nx = Math.max(-box.x, Math.min(1000 - box.x - box.width, drag.x + p.x - drag.startX));
+      const ny = Math.max(22 - box.y, Math.min(465 - box.y - box.height, drag.y + p.y - drag.startY));
+      setPosition(el, nx, ny);
+    });
+    const finish = event => {
+      if (!drag || drag.el !== el || drag.pointerId !== event.pointerId) return;
+      el.classList.remove('dragging'); drag = null;
+    };
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', finish);
+    el.addEventListener('keydown', event => {
+      const delta = event.shiftKey ? 10 : 2;
+      const moves = {ArrowLeft:[-delta,0],ArrowRight:[delta,0],ArrowUp:[0,-delta],ArrowDown:[0,delta]};
+      if (!moves[event.key]) return;
+      event.preventDefault();
+      const [dx,dy] = moves[event.key];
+      setPosition(el, Number(el.dataset.x || 0)+dx, Number(el.dataset.y || 0)+dy);
+    });
+  });
   function show(index) {
     phase=index%phases.length;
     diagram.classList.remove(...allClasses);
@@ -90,13 +136,13 @@
     document.getElementById('rockResult').textContent=phases[phase].result;
     const resultText=phase<3?'等待拍照':phase===3?'砂岩（模拟识别）':'砂岩 · 已回写';
     document.getElementById('resultLabel').textContent=resultText;
-    const confidence=phase<3?0:phase===3?92:92;
+    const confidence=phase<3?0:92;
     document.getElementById('confidenceText').textContent=phase<3?'置信度：--　｜　低置信度 → 人工复核':`置信度：${confidence}%（模拟）　｜　低置信度 → 人工复核`;
-    document.getElementById('confidenceBar').style.width=`${confidence}%`;
   }
   function start(){if(timer)clearInterval(timer);timer=setInterval(()=>{if(!paused)show(phase+1)},3500)}
   play.addEventListener('click',()=>{paused=!paused;play.textContent=paused?'继续动画':'暂停动画';diagram.classList.toggle('paused',paused||phase===2)});
   document.getElementById('restart').addEventListener('click',()=>{paused=false;play.textContent='暂停动画';show(0);start()});
+  document.getElementById('resetLayout').addEventListener('click',()=>modules.forEach(el=>{const p=initialPositions.get(el);setPosition(el,p.x,p.y)}));
   show(0);start();
 })();
 </script>
