@@ -6,151 +6,21 @@
 <meta name="theme-color" content="#101a2d">
 <title>钻杆状态与钻深计数｜动画演示</title>
 <style>
-  :root{color-scheme:dark;--bg:#0b1220;--panel:#121e32;--line:#263650;--text:#e8effa;--muted:#91a2bc;--cyan:#47d7e8;--green:#42d392;--amber:#f5b84b;--red:#ff6677}
-  *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3454 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-  main{max-width:1180px;margin:auto;padding:28px 22px 40px}header{text-align:center;margin-bottom:22px}h1{font-size:clamp(23px,4vw,34px);line-height:1.2;margin:0 0 8px;letter-spacing:.03em}header p{margin:0;color:var(--muted)}
-  .toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar button{border:1px solid #3b5272;border-radius:8px;padding:9px 16px;background:#1a2a43;color:var(--text);font:inherit;cursor:pointer}.toolbar button:hover{background:#263c5c}.toolbar button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}.toolbar .primary{background:#087f91;border-color:#1bb5c5}.toolbar label{color:var(--muted);display:flex;align-items:center;gap:8px}.toolbar select{background:#17263d;color:var(--text);border:1px solid #3b5272;border-radius:6px;padding:8px;font:inherit}
-  .dashboard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:16px}.panel{background:linear-gradient(145deg,#15233a,#101a2c);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003}.scene{padding:18px;min-height:420px;display:flex;flex-direction:column}.panel-title{font-size:14px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px}.scene svg{width:100%;height:auto;max-height:365px;flex:1;overflow:visible}
-  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{padding:18px}.metric .label{color:var(--muted);font-size:13px}.metric .value{font-size:clamp(25px,4vw,36px);font-variant-numeric:tabular-nums;font-weight:700;line-height:1.25;margin-top:3px}.unit{font-size:14px;color:var(--muted);font-weight:500}.status-panel{grid-column:1/-1;padding:18px}.status-row{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:650}.dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 14px currentColor}.status-row[data-state="进杆"] .dot{background:var(--green);color:var(--green)}.status-row[data-state="退杆"] .dot{background:var(--amber);color:var(--amber)}.status-row[data-state="待机"] .dot{background:#8494aa;color:#8494aa}.hint{color:var(--muted);font-size:13px;margin:6px 0 0}.lower{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}.progress,.events{padding:18px}.progress-track{height:10px;background:#263650;border-radius:9px;overflow:hidden;margin:12px 0 7px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#188ca3,var(--cyan));border-radius:inherit;transition:width .25s}.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.events ol{padding:0;margin:0;list-style:none;display:grid;gap:9px}.events li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #263650;padding-bottom:7px;color:var(--muted);font-size:13px}.events li:last-child{border:0}.events time{color:#d4deed;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .note{border-left:3px solid var(--amber);padding:10px 13px;color:var(--muted);font-size:13px;margin-top:16px;background:#f5b84b0d;border-radius:0 7px 7px 0}
-  /* SVG rig and drill animation */
-  .machine{fill:#314661;stroke:#7187a4;stroke-width:2}.machine-dark{fill:#1b2b42;stroke:#7187a4;stroke-width:2}.rail{stroke:#607792;stroke-width:8;stroke-linecap:round}.rail-inner{stroke:#263a55;stroke-width:2}.head{fill:#1a9db0;stroke:#76e5ec;stroke-width:2}.grip{fill:#5a7695;stroke:#b4c5dc;stroke-width:2}.pipe{fill:#d7e2ee;stroke:#8195ad;stroke-width:2}.pipe-joint{fill:#f4bd58;stroke:#8c6b31;stroke-width:1}.ground{stroke:#72849a;stroke-width:2;stroke-dasharray:6 5}.bore{stroke:#182b3c;stroke-width:18;stroke-linecap:round}.bit{fill:#49d5e0}.pulse{fill:none;stroke:var(--cyan);stroke-width:2;opacity:0}.label-svg{fill:#b5c4d8;font:13px system-ui,sans-serif}.depth-line{stroke:var(--cyan);stroke-width:2;stroke-dasharray:5 4}.depth-tag{fill:#0b2538;stroke:#47d7e8}.depth-text{fill:#baf7fa;font:12px system-ui,sans-serif}
-  #pipeGroup{transform:translateY(0)}#headGroup{transform:translateY(0)}#headGroup .grip{transition:fill .2s}#headGroup.clamped .grip{fill:#42d392}.advancing #pipeGroup{animation:pipeAdvance 3.2s ease-in-out infinite}.advancing #headGroup{animation:headAdvance 3.2s ease-in-out infinite}.withdrawing #pipeGroup{animation:pipeWithdraw 3.2s ease-in-out infinite}.withdrawing #headGroup{animation:headWithdraw 3.2s ease-in-out infinite}.advancing .pulse,.withdrawing .pulse{animation:pulse 1.4s ease-out infinite}
-  @keyframes pipeAdvance{0%,100%{transform:translateY(0)}50%{transform:translateY(27px)}}@keyframes headAdvance{0%,100%{transform:translateY(0)}50%{transform:translateY(27px)}}@keyframes pipeWithdraw{0%,100%{transform:translateY(0)}50%{transform:translateY(-27px)}}@keyframes headWithdraw{0%,100%{transform:translateY(0)}50%{transform:translateY(-27px)}}@keyframes pulse{0%{opacity:.7;transform:scale(.8)}100%{opacity:0;transform:scale(1.7)}}
-  @media(max-width:760px){main{padding:20px 14px}.dashboard,.lower{grid-template-columns:1fr}.scene{min-height:320px}.status-panel{grid-column:auto}.metrics{grid-template-columns:1fr 1fr}.metric{padding:14px}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e32;--line:#263650;--text:#e8effa;--muted:#91a2bc;--cyan:#47d7e8;--green:#42d392;--amber:#f5b84b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3454 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:28px 22px 40px}header{text-align:center;margin-bottom:22px}h1{font-size:clamp(23px,4vw,34px);line-height:1.2;margin:0 0 8px}header p{margin:0;color:var(--muted)}.toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar button{border:1px solid #3b5272;border-radius:8px;padding:9px 16px;background:#1a2a43;color:var(--text);font:inherit;cursor:pointer}.toolbar .primary{background:#087f91;border-color:#1bb5c5}.toolbar label{color:var(--muted);display:flex;align-items:center;gap:8px}.toolbar select{background:#17263d;color:var(--text);border:1px solid #3b5272;border-radius:6px;padding:8px;font:inherit}.dashboard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:16px}.panel{background:linear-gradient(145deg,#15233a,#101a2c);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003}.scene{padding:18px;min-height:420px;display:flex;flex-direction:column}.panel-title{font-size:14px;color:var(--muted);letter-spacing:.08em;margin:0 0 12px}.scene svg{width:100%;height:auto;max-height:365px;flex:1;overflow:visible}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric,.status-panel{padding:18px}.metric .label,.status-panel>.label{color:var(--muted);font-size:13px}.metric .value{font-size:clamp(25px,4vw,36px);font-variant-numeric:tabular-nums;font-weight:700;line-height:1.25;margin-top:3px}.unit{font-size:14px;color:var(--muted);font-weight:500}.status-panel{grid-column:1/-1}.status-row{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:650}.dot{width:11px;height:11px;border-radius:50%;background:var(--green)}.status-row[data-state="退杆"] .dot{background:var(--amber)}.status-row[data-state="待机"] .dot{background:#8494aa}.hint{color:var(--muted);font-size:13px;margin:6px 0 0}.lower{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}.progress,.events{padding:18px}.progress-track{height:10px;background:#263650;border-radius:9px;overflow:hidden;margin:12px 0 7px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#188ca3,var(--cyan));border-radius:inherit}.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.events ol{padding:0;margin:0;list-style:none;display:grid;gap:9px}.events li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #263650;padding-bottom:7px;color:var(--muted);font-size:13px}.events time{color:#d4deed;white-space:nowrap}.note{border-left:3px solid var(--amber);padding:10px 13px;color:var(--muted);font-size:13px;margin-top:16px;background:#f5b84b0d}.machine{fill:#314661;stroke:#7187a4;stroke-width:2}.machine-dark{fill:#1b2b42;stroke:#7187a4;stroke-width:2}.rail{stroke:#607792;stroke-width:8;stroke-linecap:round}.rail-inner{stroke:#263a55;stroke-width:2}.head{fill:#1a9db0;stroke:#76e5ec;stroke-width:2}.grip{fill:#5a7695;stroke:#b4c5dc;stroke-width:2}.pipe{fill:#d7e2ee;stroke:#8195ad;stroke-width:2}.pipe-joint{fill:#f4bd58;stroke:#8c6b31}.ground{stroke:#72849a;stroke-width:2;stroke-dasharray:6 5}.bore{stroke:#182b3c;stroke-width:18;stroke-linecap:round}.bit{fill:#49d5e0}.pulse{fill:none;stroke:var(--cyan);stroke-width:2;opacity:0}.label-svg{fill:#b5c4d8;font:12px system-ui,sans-serif}.chart-grid{stroke:#334b66;stroke-width:1}.chart-axis{stroke:#7187a4;stroke-width:1.5}.chart-line{fill:none;stroke:var(--cyan);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.chart-point{fill:#47d7e8;stroke:#d4fbff;stroke-width:1.5}.chart-live{fill:#f5b84b;stroke:#fff0c9;stroke-width:2}.chart-tag{fill:#0b2538;stroke:#47d7e8}.chart-tag-text{fill:#baf7fa;font:10px system-ui,sans-serif}#pipeGroup,#headGroup{transform:translateY(0)}#headGroup.clamped .grip{fill:#42d392}.advancing #pipeGroup,.advancing #headGroup{animation:moveDown 3.2s ease-in-out infinite}.withdrawing #pipeGroup,.withdrawing #headGroup{animation:moveUp 3.2s ease-in-out infinite}.advancing .pulse,.withdrawing .pulse{animation:pulse 1.4s ease-out infinite}@keyframes moveDown{0%,100%{transform:translateY(0)}50%{transform:translateY(20px)}}@keyframes moveUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}@keyframes pulse{0%{opacity:.7;transform:scale(.8)}100%{opacity:0;transform:scale(1.7)}}@media(max-width:760px){main{padding:20px 14px}.dashboard,.lower{grid-template-columns:1fr}.scene{min-height:320px}.status-panel{grid-column:auto}.metric{padding:14px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body>
-<main>
-  <header>
-    <h1>钻杆状态与钻深计数</h1>
-    <p>传感器数据融合 → 作业状态识别 → 有效行程累计 → 杆段计数与校正</p>
-  </header>
-  <div class="toolbar" aria-label="动画控制">
-    <button class="primary" id="play" type="button">暂停动画</button>
-    <button id="reset" type="button">重置演示</button>
-    <label for="speed">演示速度
-      <select id="speed"><option value="1">正常</option><option value="1.7">较快</option><option value="0.65">较慢</option></select>
-    </label>
-  </div>
-  <section class="dashboard" aria-label="钻机状态监控">
-    <article class="panel scene">
-      <h2 class="panel-title">钻杆动作示意（模拟）</h2>
-      <svg id="rig" class="advancing" viewBox="0 0 620 350" role="img" aria-labelledby="svgTitle svgDesc">
-        <title id="svgTitle">钻杆进退动作动画</title><desc id="svgDesc">动画展示动力头夹持钻杆，进杆时钻深增加，退杆时识别杆段并更新计数。该演示数据为模拟值。</desc>
-        <defs><linearGradient id="depthGradient" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#143a51"/><stop offset="1" stop-color="#0a1725"/></linearGradient></defs>
-        <rect x="340" y="72" width="230" height="220" rx="8" fill="url(#depthGradient)" stroke="#263e57"/>
-        <text x="357" y="96" class="label-svg">钻杆长度 / 钻深示意</text>
-        <line x1="390" y1="120" x2="390" y2="250" stroke="#50657e" stroke-width="2"/>
-        <line x1="390" y1="250" x2="550" y2="250" stroke="#50657e" stroke-width="2"/>
-        <g class="label-svg" text-anchor="end"><text x="383" y="124">0 m</text><text x="383" y="189">10 m</text><text x="383" y="254">20 m</text></g>
-        <g stroke="#334b66"><line x1="390" y1="120" x2="550" y2="120"/><line x1="390" y1="185" x2="550" y2="185"/><line x1="390" y1="250" x2="550" y2="250"/></g>
-        <g class="label-svg" text-anchor="middle"><text x="390" y="267">0</text><text x="430" y="267">0.75</text><text x="470" y="267">1.5</text><text x="510" y="267">2.25</text><text x="550" y="267">3</text></g>
-        <text x="470" y="286" class="label-svg" text-anchor="middle">钻杆长度 (m)</text>
-        <text x="352" y="185" class="label-svg" text-anchor="middle" transform="rotate(-90 352 185)">钻深 (m)</text>
-        <rect id="depthColumn" x="390" y="116" width="80" height="8" rx="4" fill="#168ca2" opacity=".9"/>
-        <line id="depthMarker" class="depth-line" x1="390" x2="550" y1="120" y2="120"/>
-        <rect id="depthTagBg" class="depth-tag" x="459" y="105" width="85" height="24" rx="5"/><text id="depthTag" class="depth-text" x="501" y="121" text-anchor="middle">0.00 m</text>
-        <g id="rigMachine">
-          <rect class="machine" x="50" y="53" width="250" height="35" rx="6"/><rect class="machine-dark" x="82" y="88" width="28" height="178" rx="7"/><rect class="machine-dark" x="241" y="88" width="28" height="178" rx="7"/>
-          <line class="rail" x1="125" y1="104" x2="225" y2="104"/><line class="rail-inner" x1="125" y1="104" x2="225" y2="104"/>
-          <g id="headGroup"><rect class="head" x="137" y="112" width="76" height="52" rx="7"/><rect class="grip" x="124" y="128" width="18" height="23" rx="4"/><rect class="grip" x="208" y="128" width="18" height="23" rx="4"/><circle cx="175" cy="138" r="8" fill="#b9f5f5"/><circle class="pulse" cx="175" cy="138" r="24"/></g>
-          <line class="ground" x1="45" y1="269" x2="305" y2="269"/><text x="53" y="291" class="label-svg">地面</text>
-          <line class="bore" x1="175" y1="165" x2="175" y2="320"/><g id="pipeGroup"><rect class="pipe" x="169" y="153" width="12" height="153" rx="5"/><rect class="pipe-joint" x="164" y="224" width="22" height="8" rx="2"/><rect class="pipe-joint" x="164" y="295" width="22" height="8" rx="2"/><path class="bit" d="M169 306h12l-6 12z"/></g>
-        </g>
-        <text x="50" y="333" class="label-svg">动力头夹持 · 行程与压力联合判定</text>
-      </svg>
-    </article>
-    <div class="metrics">
-      <article class="panel metric"><div class="label">当前钻深</div><div class="value" id="depthValue" aria-live="polite">0.00 <span class="unit">m</span></div></article>
-      <article class="panel metric"><div class="label">过程杆数</div><div class="value" id="rodValue" aria-live="polite">0 <span class="unit">杆</span></div></article>
-      <article class="panel metric"><div class="label">本次有效行程</div><div class="value" id="strokeValue">0.00 <span class="unit">m</span></div></article>
-      <article class="panel metric"><div class="label">夹爪压力状态</div><div class="value" id="clampValue" style="font-size:22px">握紧</div></article>
-      <article class="panel status-panel"><div class="label">识别作业状态</div><div class="status-row" id="statusRow" data-state="进杆"><span class="dot" aria-hidden="true"></span><span id="statusValue" aria-live="polite">进杆</span></div><p class="hint" id="statusHint">行程方向与夹爪压力匹配，正在累计有效进尺。</p></article>
-    </div>
-  </section>
-  <section class="lower">
-    <article class="panel progress"><h2 class="panel-title">杆段计数进度</h2><div class="progress-meta"><span>累计识别 <b id="countLabel">0</b> 杆</span><span>每 5 杆提示核对</span></div><div class="progress-track" role="progressbar" aria-label="距离下一个五杆核对提示" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div><div class="progress-meta"><span id="checkHint">等待杆段识别</span><span id="nextHint">下次核对：5 杆</span></div></article>
-    <article class="panel events"><h2 class="panel-title">事件记录</h2><ol id="eventList" aria-live="polite"><li><span>演示初始化，等待传感数据</span><time>--:--:--</time></li></ol></article>
-  </section>
-  <p class="note"><strong>演示说明：</strong>页面使用模拟数据和状态循环展示方案逻辑，不连接真实设备。实际部署需接入GUJ15行程/速度与夹爪压力信号，统一时间戳并现场标定状态阈值、杆段边界及终孔退杆规则；钻深与最终杆数应支持人工复核校正。</p>
+<body><main>
+<header><h1>钻杆状态与钻深计数</h1><p>传感器数据融合 → 作业状态识别 → 有效行程累计 → 杆段计数与校正</p></header>
+<div class="toolbar" aria-label="动画控制"><button class="primary" id="play" type="button">暂停动画</button><button id="reset" type="button">重置演示</button><label for="speed">演示速度<select id="speed"><option value="1">正常</option><option value="1.7">较快</option><option value="0.65">较慢</option></select></label></div>
+<section class="dashboard" aria-label="钻机状态监控"><article class="panel scene"><h2 class="panel-title">钻杆动作示意（模拟）</h2>
+<svg id="rig" class="advancing" viewBox="0 0 620 350" role="img" aria-labelledby="svgTitle svgDesc"><title id="svgTitle">钻杆进退动画与杆数—钻深关系曲线</title><desc id="svgDesc">右侧曲线图横轴为累计钻杆数，纵轴为总体钻深，每根钻杆按0.47米计算；钻5次对应2.35米。</desc>
+<defs><linearGradient id="chartBg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#143a51"/><stop offset="1" stop-color="#0a1725"/></linearGradient></defs><rect x="340" y="72" width="230" height="220" rx="8" fill="url(#chartBg)" stroke="#263e57"/><text x="357" y="96" class="label-svg">杆数 / 总体钻深</text>
+<g id="chartGrid"></g><g id="chartLabels"></g><line id="chartXAxis" class="chart-axis"/><line id="chartYAxis" class="chart-axis"/><polyline id="chartCurve" class="chart-line"/><g id="chartPoints"></g><circle id="chartLive" class="chart-live" r="4"/><rect id="chartTagBg" class="chart-tag" width="100" height="24" rx="5"/><text id="chartTag" class="chart-tag-text" text-anchor="middle">0杆 · 0.00m</text>
+<g id="rigMachine"><rect class="machine" x="50" y="53" width="250" height="35" rx="6"/><rect class="machine-dark" x="82" y="88" width="28" height="178" rx="7"/><rect class="machine-dark" x="241" y="88" width="28" height="178" rx="7"/><line class="rail" x1="125" y1="104" x2="225" y2="104"/><line class="rail-inner" x1="125" y1="104" x2="225" y2="104"/><g id="headGroup"><rect class="head" x="137" y="112" width="76" height="52" rx="7"/><rect class="grip" x="124" y="128" width="18" height="23" rx="4"/><rect class="grip" x="208" y="128" width="18" height="23" rx="4"/><circle cx="175" cy="138" r="8" fill="#b9f5f5"/><circle class="pulse" cx="175" cy="138" r="24"/></g><line class="ground" x1="45" y1="269" x2="305" y2="269"/><text x="53" y="291" class="label-svg">地面</text><line class="bore" x1="175" y1="165" x2="175" y2="320"/><g id="pipeGroup"><rect class="pipe" x="169" y="153" width="12" height="153" rx="5"/><rect class="pipe-joint" x="164" y="224" width="22" height="8" rx="2"/><rect class="pipe-joint" x="164" y="295" width="22" height="8" rx="2"/><path class="bit" d="M169 306h12l-6 12z"/></g></g><text x="50" y="333" class="label-svg">动力头夹持 · 行程与压力联合判定</text></svg></article>
+<div class="metrics"><article class="panel metric"><div class="label">当前钻深</div><div class="value" id="depthValue">0.00 <span class="unit">m</span></div></article><article class="panel metric"><div class="label">过程杆数</div><div class="value" id="rodValue">0 <span class="unit">杆</span></div></article><article class="panel metric"><div class="label">本次有效行程</div><div class="value" id="strokeValue">0.00 <span class="unit">m</span></div></article><article class="panel metric"><div class="label">夹爪压力状态</div><div class="value" id="clampValue" style="font-size:22px">握紧</div></article><article class="panel status-panel"><div class="label">识别作业状态</div><div class="status-row" id="statusRow" data-state="进杆"><span class="dot" aria-hidden="true"></span><span id="statusValue" aria-live="polite">进杆</span></div><p class="hint" id="statusHint">行程方向与夹爪压力匹配，正在累计有效进尺。</p></article></div></section>
+<section class="lower"><article class="panel progress"><h2 class="panel-title">杆段计数进度</h2><div class="progress-meta"><span>累计识别 <b id="countLabel">0</b> 杆</span><span>每 5 杆提示核对</span></div><div class="progress-track" role="progressbar" aria-label="距离下一个五杆核对提示" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div><div class="progress-meta"><span id="checkHint">等待杆段识别</span><span id="nextHint">下次核对：5 杆</span></div></article><article class="panel events"><h2 class="panel-title">事件记录</h2><ol id="eventList" aria-live="polite"><li><span>演示初始化，等待传感数据</span><time>--:--:--</time></li></ol></article></section>
+<p class="note"><strong>演示说明：</strong>页面使用模拟数据，不连接真实设备。曲线按每根钻杆0.47米计算，横轴为累计钻杆数、纵轴为总体钻深；例如5根钻杆对应2.35米。实际部署需接入设备信号并校准，最终数据应支持人工复核。</p>
 </main>
 <script>
-(() => {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  const rig = $('rig'), playButton = $('play'), statusRow = $('statusRow');
-  const stateNames = ['进杆', '待机', '退杆', '待机'];
-  const stateHints = {
-    '进杆':'行程方向与夹爪压力匹配，正在累计有效进尺。',
-    '退杆':'检测到退出行程，正在识别杆段并核对计数。',
-    '待机':'当前处于状态确认/换杆间隔，暂停有效进尺累计。'
-  };
-  let depth = 0, rods = 0, stroke = 0, phase = 0, elapsed = 0, running = true, last = performance.now(), speed = 1, checkNotified = 0;
-  let eventTimer = 0;
-  const rodLength = 1.5;
-  function setState(state) {
-    statusRow.dataset.state = state;
-    $('statusValue').textContent = state;
-    $('statusHint').textContent = stateHints[state];
-    $('clampValue').textContent = state === '待机' ? '松开 / 确认' : '握紧';
-    $('headGroup').classList.toggle('clamped', state !== '待机');
-    rig.classList.remove('advancing','withdrawing','idle');
-    rig.classList.add(state === '进杆' ? 'advancing' : state === '退杆' ? 'withdrawing' : 'idle');
-  }
-  function event(message) {
-    const list = $('eventList'), li = document.createElement('li'), label = document.createElement('span'), time = document.createElement('time');
-    label.textContent = message;
-    time.textContent = new Date().toLocaleTimeString('zh-CN',{hour12:false});
-    li.append(label,time); list.prepend(li); while(list.children.length > 4) list.lastElementChild.remove();
-  }
-  function draw() {
-    const shownDepth = Math.max(0, depth);
-    $('depthValue').innerHTML = `${shownDepth.toFixed(2)} <span class="unit">m</span>`;
-    $('rodValue').innerHTML = `${rods} <span class="unit">杆</span>`;
-    $('strokeValue').innerHTML = `${stroke.toFixed(2)} <span class="unit">m</span>`;
-    $('countLabel').textContent = rods;
-    const fraction = rods % 5;
-    $('progressFill').style.width = `${fraction * 20}%`;
-    document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(fraction));
-    $('checkHint').textContent = checkNotified === rods && rods > 0 ? `已提示核对第 ${rods} 杆` : (rods ? `已完成 ${fraction} / 5 杆` : '等待杆段识别');
-    $('nextHint').textContent = `下次核对：${rods + (5 - fraction || 5)} 杆`;
-    const plot = {left:390, right:550, top:120, bottom:250, maxLength:3, maxDepth:20};
-    const depthY = plot.top + Math.min(shownDepth,plot.maxDepth) / plot.maxDepth * (plot.bottom-plot.top);
-    const rodX = plot.left + Math.min(rodLength,plot.maxLength) / plot.maxLength * (plot.right-plot.left);
-    $('depthColumn').setAttribute('x',String(plot.left));
-    $('depthColumn').setAttribute('y',String(depthY-4));
-    $('depthColumn').setAttribute('width',String(rodX-plot.left));
-    $('depthMarker').setAttribute('y1',String(depthY)); $('depthMarker').setAttribute('y2',String(depthY));
-    const tagY = Math.max(105,Math.min(235,depthY-15));
-    $('depthTagBg').setAttribute('y',String(tagY));
-    $('depthTag').textContent = `${shownDepth.toFixed(2)} m`;
-    $('depthTag').setAttribute('y',String(tagY+16));
-  }
-  function tick(now) {
-    const dt = Math.min((now-last)/1000, .1); last = now;
-    if (running) {
-      elapsed += dt*speed; phase = Math.floor(elapsed/4.5) % stateNames.length;
-      const state = stateNames[phase];
-      if (state !== statusRow.dataset.state) { setState(state); event(state === '进杆' ? '状态识别：进杆，开始累计有效进尺' : state === '退杆' ? '状态识别：退杆，核验杆段' : '状态切换：待机 / 换杆确认'); }
-      if (state === '进杆') { depth += dt*speed*.105; stroke = Math.min(rodLength,(elapsed%4.5)*.105); }
-      else if (state === '退杆') {
-        stroke = Math.max(0,rodLength-((elapsed%4.5)*.18));
-        if (stroke === 0 && rods < Math.floor(depth/rodLength)) {
-          rods++; event(`杆段识别完成：过程计数 ${rods} 杆`);
-          if (rods%5===0 && checkNotified!==rods) {checkNotified=rods; event(`每 5 杆人工核对提示：请确认当前为 ${rods} 杆`);}
-        }
-      } else stroke = 0;
-      draw();
-    }
-    requestAnimationFrame(tick);
-  }
-  playButton.addEventListener('click',() => { running=!running; playButton.textContent=running?'暂停动画':'继续动画'; last=performance.now(); });
-  $('reset').addEventListener('click',() => { depth=0;rods=0;stroke=0;phase=0;elapsed=0;checkNotified=0;running=true;last=performance.now();playButton.textContent='暂停动画';$('eventList').replaceChildren();event('演示已重置，开始模拟数据流');setState('进杆');draw(); });
-  $('speed').addEventListener('change',event => {speed=Number(event.target.value)||1;});
-  setState('进杆'); draw(); requestAnimationFrame(tick);
-})();
-</script>
-</body>
-</html>
+(()=>{'use strict';const $=id=>document.getElementById(id),rig=$('rig'),playButton=$('play'),statusRow=$('statusRow'),rodLength=.47,stateNames=['进杆','待机','退杆','待机'],stateHints={'进杆':'行程方向与夹爪压力匹配，正在累计有效进尺。','退杆':'检测到退出行程，正在识别杆段并核对计数。','待机':'当前处于状态确认/换杆间隔，暂停有效进尺累计。'},ns='http://www.w3.org/2000/svg';let depth=0,rods=0,stroke=0,elapsed=0,running=true,last=performance.now(),speed=1,checkNotified=0;function svg(tag,attrs,text){const e=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e}function setState(s){statusRow.dataset.state=s;$('statusValue').textContent=s;$('statusHint').textContent=stateHints[s];$('clampValue').textContent=s==='待机'?'松开 / 确认':'握紧';$('headGroup').classList.toggle('clamped',s!=='待机');rig.classList.remove('advancing','withdrawing','idle');rig.classList.add(s==='进杆'?'advancing':s==='退杆'?'withdrawing':'idle')}function log(msg){const li=document.createElement('li'),sp=document.createElement('span'),tm=document.createElement('time');sp.textContent=msg;tm.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});li.append(sp,tm);const list=$('eventList');list.prepend(li);while(list.children.length>4)list.lastElementChild.remove()}function drawChart(){const L=390,R=550,T=119,B=247,W=R-L,H=B-T,liveRod=rods+stroke/rodLength,maxRods=Math.max(5,Math.ceil(liveRod/5)*5),maxDepth=maxRods*rodLength,x=n=>L+n/maxRods*W,y=d=>B-d/maxDepth*H,grid=$('chartGrid'),labels=$('chartLabels');grid.replaceChildren();labels.replaceChildren();for(let i=0;i<=4;i++){const gx=L+i*W/4,gy=T+i*H/4;grid.append(svg('line',{x1:gx,y1:T,x2:gx,y2:B,class:'chart-grid'}),svg('line',{x1:L,y1:gy,x2:R,y2:gy,class:'chart-grid'}));labels.append(svg('text',{x:gx,y:263,'text-anchor':'middle',class:'label-svg'},String(Math.round(maxRods*i/4))),svg('text',{x:L-7,y:gy+4,'text-anchor':'end',class:'label-svg'},(maxDepth*(4-i)/4).toFixed(2)))}for(const[id,x1,y1,x2,y2]of[['chartXAxis',L,B,R,B],['chartYAxis',L,T,L,B]]){const e=$(id);e.setAttribute('x1',x1);e.setAttribute('y1',y1);e.setAttribute('x2',x2);e.setAttribute('y2',y2)}labels.append(svg('text',{x:(L+R)/2,y:283,'text-anchor':'middle',class:'label-svg'},'钻杆数 (杆)'),svg('text',{x:352,y:(T+B)/2,'text-anchor':'middle',class:'label-svg',transform:`rotate(-90 352 ${(T+B)/2})`},'总体深度 (m)'));const pts=[];for(let i=0;i<=rods;i++)pts.push(`${x(i)},${y(i*rodLength)}`);if(stroke>0)pts.push(`${x(liveRod)},${y(depth)}`);$('chartCurve').setAttribute('points',pts.join(' '));const pg=$('chartPoints');pg.replaceChildren();for(let i=0;i<=rods;i++)pg.append(svg('circle',{cx:x(i),cy:y(i*rodLength),r:i===rods?3.5:2.5,class:'chart-point'}));$('chartLive').setAttribute('cx',x(liveRod));$('chartLive').setAttribute('cy',y(depth));const tx=Math.max(L,Math.min(R-100,x(liveRod)-50)),ty=Math.max(98,Math.min(225,y(depth)-27));$('chartTagBg').setAttribute('x',tx);$('chartTagBg').setAttribute('y',ty);$('chartTag').setAttribute('x',tx+50);$('chartTag').setAttribute('y',ty+15);$('chartTag').textContent=`${liveRod.toFixed(1)}杆 · ${depth.toFixed(2)}m`}function draw(){depth=Math.max(rods*rodLength,depth);$('depthValue').innerHTML=`${depth.toFixed(2)} <span class="unit">m</span>`;$('rodValue').innerHTML=`${rods} <span class="unit">杆</span>`;$('strokeValue').innerHTML=`${stroke.toFixed(2)} <span class="unit">m</span>`;$('countLabel').textContent=rods;const f=rods%5;$('progressFill').style.width=`${f*20}%`;document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(f));$('checkHint').textContent=checkNotified===rods&&rods>0?`已提示核对第 ${rods} 杆`:rods?`已完成 ${f} / 5 杆`:'等待杆段识别';$('nextHint').textContent=`下次核对：${rods+(5-f||5)} 杆`;drawChart()}function tick(now){const dt=Math.min((now-last)/1000,.1);last=now;if(running){const old=statusRow.dataset.state;elapsed+=dt*speed;const phase=Math.floor(elapsed/4.5)%4,s=stateNames[phase],cycle=elapsed%18;if(old==='进杆'&&s==='待机'){rods++;depth=rods*rodLength;stroke=0;log(`杆段识别完成：过程计数 ${rods} 杆`);if(rods%5===0&&checkNotified!==rods){checkNotified=rods;log(`每 5 杆人工核对提示：请确认当前为 ${rods} 杆`)}}if(s!==old){setState(s);log(s==='进杆'?'状态识别：进杆，开始累计有效进尺':s==='退杆'?'状态识别：退杆，核验杆段':'状态切换：待机 / 换杆确认')}if(s==='进杆'){stroke=Math.min(rodLength,(cycle/4.5)*rodLength);depth=rods*rodLength+stroke}else if(s==='退杆')stroke=Math.max(0,rodLength-((cycle-9)/4.5)*rodLength);else stroke=0;draw()}requestAnimationFrame(tick)}playButton.addEventListener('click',()=>{running=!running;playButton.textContent=running?'暂停动画':'继续动画';last=performance.now()});$('reset').addEventListener('click',()=>{depth=0;rods=0;stroke=0;elapsed=0;checkNotified=0;running=true;last=performance.now();playButton.textContent='暂停动画';$('eventList').replaceChildren();log('演示已重置，开始模拟数据流');setState('进杆');draw()});$('speed').addEventListener('change',e=>{speed=Number(e.target.value)||1});setState('进杆');draw();requestAnimationFrame(tick)})();
+</script></body></html>
